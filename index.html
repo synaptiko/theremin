@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Palm Theremin</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <i data-lucide="waves"></i>
+          </div>
+          <div>
+            <h1>Palm Theremin</h1>
+            <p id="statusText">Idle</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="button primary" id="startButton" type="button">
+            <i data-lucide="camera"></i>
+            <span>Start</span>
+          </button>
+          <button class="button" id="muteButton" type="button" disabled>
+            <i data-lucide="volume-x"></i>
+            <span>Mute</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="instrument" aria-label="Instrument">
+          <div class="camera-frame" id="cameraFrame">
+            <video id="inputVideo" autoplay muted playsinline></video>
+            <canvas id="landmarkCanvas"></canvas>
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <i data-lucide="hand"></i>
+              <span>Camera off</span>
+            </div>
+            <div class="tracking-badge" id="trackingBadge">0 palms</div>
+          </div>
+
+          <div class="readouts">
+            <article class="readout voice-readout">
+              <div class="readout-heading">
+                <span>Left voice</span>
+                <strong id="leftNoteValue">--</strong>
+              </div>
+              <div class="voice-stats">
+                <span>Pitch <strong id="leftPitchValue">-- Hz</strong></span>
+                <span>Volume <strong id="leftVolumeValue">0%</strong></span>
+                <span>Vibrato <strong id="leftVibratoReadout">0c</strong></span>
+              </div>
+              <div class="meter horizontal" aria-hidden="true">
+                <span id="leftPitchMeter"></span>
+              </div>
+              <div class="meter horizontal volume-meter" aria-hidden="true">
+                <span id="leftVolumeMeter"></span>
+              </div>
+            </article>
+            <article class="readout voice-readout right-voice-readout">
+              <div class="readout-heading">
+                <span>Right voice</span>
+                <strong id="rightNoteValue">--</strong>
+              </div>
+              <div class="voice-stats">
+                <span>Pitch <strong id="rightPitchValue">-- Hz</strong></span>
+                <span>Volume <strong id="rightVolumeValue">0%</strong></span>
+                <span>Vibrato <strong id="rightVibratoReadout">0c</strong></span>
+              </div>
+              <div class="meter horizontal" aria-hidden="true">
+                <span id="rightPitchMeter"></span>
+              </div>
+              <div class="meter horizontal volume-meter" aria-hidden="true">
+                <span id="rightVolumeMeter"></span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <aside class="settings" aria-label="Controls">
+          <section class="setting-group">
+            <div class="group-title">
+              <i data-lucide="audio-waveform"></i>
+              <h2>Left Voice</h2>
+            </div>
+            <div class="range-row">
+              <label class="field compact">
+                <span>Low Hz</span>
+                <input id="leftMinFrequency" type="number" min="30" max="1200" step="5" value="55" />
+              </label>
+              <label class="field compact">
+                <span>High Hz</span>
+                <input id="leftMaxFrequency" type="number" min="80" max="2400" step="10" value="440" />
+              </label>
+            </div>
+            <fieldset class="segmented">
+              <legend>Waveform</legend>
+              <label>
+                <input type="radio" name="leftWaveform" value="sine" checked />
+                <span>Sine</span>
+              </label>
+              <label>
+                <input type="radio" name="leftWaveform" value="triangle" />
+                <span>Triangle</span>
+              </label>
+              <label>
+                <input type="radio" name="leftWaveform" value="sawtooth" />
+                <span>Saw</span>
+              </label>
+            </fieldset>
+            <label class="slider-field">
+              <span>Max vibrato</span>
+              <strong id="leftVibratoValue">30 cents</strong>
+              <input id="leftVibrato" type="range" min="0" max="45" step="1" value="30" />
+            </label>
+          </section>
+
+          <section class="setting-group">
+            <div class="group-title">
+              <i data-lucide="audio-waveform"></i>
+              <h2>Right Voice</h2>
+            </div>
+            <div class="range-row">
+              <label class="field compact">
+                <span>Low Hz</span>
+                <input id="rightMinFrequency" type="number" min="40" max="1600" step="5" value="220" />
+              </label>
+              <label class="field compact">
+                <span>High Hz</span>
+                <input id="rightMaxFrequency" type="number" min="160" max="3000" step="10" value="1760" />
+              </label>
+            </div>
+            <fieldset class="segmented pitch-mode">
+              <legend>Waveform</legend>
+              <label>
+                <input type="radio" name="rightWaveform" value="sine" />
+                <span>Sine</span>
+              </label>
+              <label>
+                <input type="radio" name="rightWaveform" value="triangle" />
+                <span>Triangle</span>
+              </label>
+              <label>
+                <input type="radio" name="rightWaveform" value="sawtooth" checked />
+                <span>Saw</span>
+              </label>
+            </fieldset>
+            <label class="slider-field">
+              <span>Max vibrato</span>
+              <strong id="rightVibratoValue">45 cents</strong>
+              <input id="rightVibrato" type="range" min="0" max="45" step="1" value="45" />
+            </label>
+          </section>
+
+          <section class="setting-group">
+            <div class="group-title">
+              <i data-lucide="sliders-horizontal"></i>
+              <h2>Tuning</h2>
+            </div>
+            <fieldset class="segmented">
+              <legend>Pitch mode</legend>
+              <label>
+                <input type="radio" name="pitchMode" value="free" checked />
+                <span>Free</span>
+              </label>
+              <label>
+                <input type="radio" name="pitchMode" value="scale" />
+                <span>Scale</span>
+              </label>
+            </fieldset>
+            <div class="range-row">
+              <label class="field compact">
+                <span>Key</span>
+                <select id="scaleRoot">
+                  <option value="0">C</option>
+                  <option value="1">C#/Db</option>
+                  <option value="2">D</option>
+                  <option value="3">D#/Eb</option>
+                  <option value="4">E</option>
+                  <option value="5">F</option>
+                  <option value="6">F#/Gb</option>
+                  <option value="7">G</option>
+                  <option value="8">G#/Ab</option>
+                  <option value="9">A</option>
+                  <option value="10">A#/Bb</option>
+                  <option value="11">B</option>
+                </select>
+              </label>
+              <label class="field compact">
+                <span>Scale</span>
+                <select id="scaleType">
+                  <option value="major">Major</option>
+                  <option value="natural-minor" selected>Natural minor</option>
+                  <option value="harmonic-minor">Harmonic minor</option>
+                  <option value="melodic-minor">Melodic minor</option>
+                  <option value="major-pentatonic">Major pentatonic</option>
+                  <option value="minor-pentatonic">Minor pentatonic</option>
+                  <option value="blues">Blues</option>
+                  <option value="dorian">Dorian</option>
+                  <option value="mixolydian">Mixolydian</option>
+                </select>
+              </label>
+            </div>
+            <label class="slider-field">
+              <span>Micro bend</span>
+              <strong id="scaleBendValue">18 cents</strong>
+              <input id="scaleBend" type="range" min="0" max="50" step="1" value="18" />
+            </label>
+          </section>
+
+          <section class="setting-group">
+            <div class="group-title">
+              <i data-lucide="activity"></i>
+              <h2>Response</h2>
+            </div>
+            <label class="slider-field">
+              <span>Smoothing</span>
+              <strong id="smoothingValue">90 ms</strong>
+              <input id="smoothing" type="range" min="20" max="300" step="5" value="90" />
+            </label>
+            <label class="toggle">
+              <input id="holdTone" type="checkbox" />
+              <span>Hold tone through tracking gaps</span>
+            </label>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
