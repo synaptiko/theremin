@@ -2,6 +2,8 @@
 
 A browser-based theremin-like instrument controlled by webcam hand tracking.
 
+[Play Palm Theremin](https://jiri-prokop-pb.github.io/theremin/)
+
 The app uses MediaPipe Hand Landmarker to track palm positions and hand openness in real time, then maps each half of the screen to an independent synth voice. It is intended as an experimental musical interface: expressive enough for free theremin-style glides, but with an optional scale mode for more melodic control.
 
 ## Features
